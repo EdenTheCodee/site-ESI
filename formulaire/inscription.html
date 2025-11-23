@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Inscription</title>
+    <link rel="stylesheet" href="style2.css">
+</head>
+<body>
+
+<section class="card">
+    <img src="img/ESI.ad7fb7d1f605aa386f5e.png" alt="logo ESI" class="logo">
+    <p class="title">Inscription</p>
+    <form id="formulaire">
+        <input type="text" placeholder="Nom" id="nom" required>
+        <div class="erreur"><span id="erreurNom"></span></div>
+        <input type="text" placeholder="Prénoms" id="prenom" required>
+        <div class="erreur"><span id="erreurPrenom"></span></div>
+        <input type="text" placeholder="Matricule" id="matricule" required>
+        <div class="erreur"><span id="erreurMatricule"></span></div>
+        <input type="email" placeholder="Email" id="email" required>
+        <div class="erreur"><span id="erreurEmail"></span></div>
+        <input type="password" placeholder="Mot de passe" id="mdp" required>
+        <div class="erreur"><span id="erreurMdp"></span></div>
+        <input type="password" placeholder="Confirmer mot de passe" id="confirm" required>
+        <div class="erreur"><span id="erreurConf"></span></div>
+        <div id="sexe">
+            <label class="titre-sexe">Sexe: </label>
+            <div class="options">
+                <label><input type="radio" name="sexe" value="M" required> Masculin</label>
+                <label><input type="radio" name="sexe" value="F" required> Féminin</label>
+            </div>
+        </div>
+        <div class="group">
+            <label class="checkbox">
+                <input type="checkbox" required>
+                J'accepte les termes et conditions
+            </label>
+        </div>
+
+        <button type="submit">S'inscrire</button>
+
+        <a href="connexion.html" class="link">Vous avez déjà un compte ? <strong>Connectez-vous</strong></a>
+    </form>
+</section>
+<script>
+        function contenirChiffre(expr) {
+            for (let i = 0; i < 10; i++){
+                if (expr.includes(i)) return true;
+            }
+            return false;
+        }
+
+        function contenirCharSpec(expr) {
+            const norm = "qwertyuioplkjhgfdsazxcvbnméàè1234567890 ";
+            for (i of expr){
+                if (!norm.includes(i.toLowerCase())) return true;
+            }
+            return false
+        }
+
+        function correction(champ, expr) {
+            const maxlength = (champ == "nom") ? 10 : 12;
+            switch (true){
+                case expr.length < 2:
+                    return `Le ${champ} doit contenir au moins 2 caractères`; 
+                case expr.length > maxlength:
+                    return `Le ${champ} doit contenir au plus ${maxlength} caractères`;
+                case contenirCharSpec(expr):
+                    return `Le ${champ} ne doit pas contenir de caractères spéciaux`;
+                case contenirChiffre(expr):
+                    return `Le ${champ} ne doit pas contenir de chiffre`;
+                default :
+                    return "correct"
+            }  
+        }
+
+        function robuste(expr) {
+            switch (true) {
+                case expr.length < 8:
+                    return "Le mot de passe doit contenir au moins 8 caractères";
+                case expr.length > 10:
+                    return "Le mot de passe doit contenir au plus 10 caractères"; 
+                case !contenirCharSpec(expr):
+                    return "Le mot de passe doit contenir au moins un caractère spécial";
+                case !contenirChiffre(expr):
+                    return "Le mot de passe doit contenir au moins un chiffre"
+                default :
+                    return "correct" 
+            }
+        }
+
+        function matReg(expr) {
+            const annee = expr.slice(0,2);
+            const inp = expr.slice(2,5);
+            const rang = expr.slice(5);
+            lettres = "qwertyuioplkjhgfdsazxcvbnm"
+            for (i of annee) { 
+                if (lettres.includes(i.toLowerCase())) return "Le matricule doit être au format XXINPXXXXX où X est un chiffre";;
+            }
+            if (contenirCharSpec(annee)) return "Le matricule doit être au format XXINPXXXXX où X est un chiffre";
+            if (inp != "INP") return "Le matricule doit être au format XXINPXXXXX où X est un chiffre";;
+            for (i of rang) {
+                if (lettres.includes(i.toLowerCase())) return "Le matricule doit être au format XXINPXXXXX où X est un chiffre";;
+            }
+            if (contenirCharSpec(rang)) return "Le matricule doit être au format XXINPXXXXX où X est un chiffre";;
+            return "correct";
+        }
+
+        
+
+        function validerForm() {
+            let erreurNom = document.getElementById("erreurNom");
+            let erreurPrenom = document.getElementById("erreurPrenom");
+            let erreurMatricule = document.getElementById("erreurMatricule");
+            let erreurMdp = document.getElementById("erreurMdp");
+            let erreurConf = document.getElementById("erreurConf");
+            const nom = document.getElementById("nom").value;
+            const prenom = document.getElementById("prenom").value;
+            const matricule = document.getElementById("matricule").value;
+            const mdp = document.getElementById("mdp").value;
+            const confMdp = document.getElementById("confirm").value;
+            let hasError = false;
+            if (correction("nom", nom) != "correct"){
+                erreurNom.innerHTML = correction("nom", nom);
+                document.getElementById("nom").style.border = "1px solid red";
+                hasError = true;
+            }
+            if (correction("prénom", prenom) != "correct"){
+                erreurPrenom.innerHTML = correction("prénom", nom);
+                document.getElementById("prenom").style.border = "1px solid red";
+                hasError = true;
+            }
+            if (matReg(matricule) != "correct") {
+                erreurMatricule.innerHTML = matReg(matricule);
+                document.getElementById("matricule").style.border = "1px solid red";
+                hasError = true;
+            }
+            if (robuste(mdp) != "correct") {
+                erreurMdp.innerHTML = robuste(mdp);   
+                document.getElementById("mdp").style.border = "1px solid red";
+                hasError = true;
+            }
+            if (mdp != confMdp){
+                erreurConf.innerHTML = "Les mots de passe ne correspondent pas.";
+                document.getElementById("confirm").style.border = "1px solid red";
+                hasError = true;
+            }
+            return !hasError;
+        }
+
+        const form = document.getElementById("formulaire");
+        form.addEventListener('submit', function(event) {
+            if (!validerForm()) event.preventDefault();
+        })
+    </script>
+</body>
+</html>
